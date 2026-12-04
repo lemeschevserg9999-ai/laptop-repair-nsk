@@ -125,19 +125,37 @@
   </footer>
 
   <script>
-    // Отправка события в Google Analytics при сабмите формы
+    // 1. Отправка события при сабмите формы (GA + Метрика)
     document.getElementById('orderForm').addEventListener('submit', function(e) {
       e.preventDefault();
       gtag('event', 'form_submit', {
         'event_category': 'Заявка',
         'event_label': 'Форма заявки на ремонт'
       });
-      // Отправка события в Яндекс Метрику
       if (typeof ym !== 'undefined') {
         ym(114869904, 'reachGoal', 'form_submit');
       }
       document.getElementById('formSuccess').style.display = 'block';
       this.reset();
+    });
+
+    // 2. Цель №7: переход на внешнюю ссылку (Яндекс.Карты и любые target="_blank")
+    document.querySelectorAll('a[target="_blank"]').forEach(function(link) {
+      link.addEventListener('click', function() {
+        var href = this.getAttribute('href');
+        // Метрика — JS-событие для цели "Перешёл на внешнюю ссылку"
+        if (typeof ym !== 'undefined') {
+          ym(114869904, 'reachGoal', 'external_link_click', { url: href });
+        }
+        // Google Analytics — дублируем как событие click (Enhanced measurement
+        // тоже ловит исходящие клики, но явное событие надёжнее для отчёта)
+        if (typeof gtag !== 'undefined') {
+          gtag('event', 'click', {
+            'event_category': 'external_link',
+            'event_label': href
+          });
+        }
+      });
     });
   </script>
 
